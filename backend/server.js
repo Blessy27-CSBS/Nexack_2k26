@@ -1,10 +1,10 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import 'dotenv/config';
 
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
@@ -85,6 +85,7 @@ app.use('/api', contentRoutes);
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
+    dbConnected: mongoose.connection.readyState === 1,
     platform: 'NEXACK 2K26 Hackathon Management Platform',
     timestamp: new Date().toISOString()
   });
@@ -99,6 +100,20 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+const scheduleDbRetry = (delayMs = 10000) => {
+  console.log(`🔄 Retrying MongoDB connection in ${delayMs / 1000}s...`);
+  setTimeout(async () => {
+    if (mongoose.connection.readyState === 1) return;
+    try {
+      await connectDB();
+      console.log('🎉 MongoDB connection recovered — server is now fully operational.');
+    } catch {
+      const nextDelay = Math.min(delayMs * 1.5, 30000);
+      scheduleDbRetry(nextDelay);
+    }
+  }, delayMs);
+};
+
 // Connect to MongoDB & Start Server
 connectDB().then(() => {
   app.listen(PORT, () => {
@@ -109,9 +124,10 @@ connectDB().then(() => {
   });
 }).catch(err => {
   console.error('Failed to connect to MongoDB database:', err.message);
-  // Still listen so health endpoint and diagnostics are available
+  // Still listen so health endpoint and diagnostics are available, and retry in background
   app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT} in degraded state (no DB connection).`);
+    scheduleDbRetry(10000);
   });
 });
 

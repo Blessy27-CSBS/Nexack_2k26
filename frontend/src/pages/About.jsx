@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Terminal, Code, Cpu, ShieldCheck, Zap, Users, Award, Trophy, ArrowRight } from 'lucide-react';
-import HackathonExperience from '../components/Home/HackathonExperience';
 
 const About = () => {
   return (
@@ -75,9 +74,6 @@ const About = () => {
           </div>
         </div>
       </div>
-
-      {/* Reusable Hackathon Experience Narrative */}
-      <HackathonExperience />
 
       {/* Who Can Participate Section */}
       <div className="my-20 rounded-3xl p-8 sm:p-14 border border-white/[0.08] bg-zinc-950/60 text-center max-w-4xl mx-auto">

@@ -5,7 +5,6 @@ import { AlertCircle } from 'lucide-react';
 import Hero from '../components/Home/Hero';
 import TextTicker from '../components/Home/TextTicker';
 import IntroductionSection from '../components/Home/IntroductionSection';
-import HackathonExperience from '../components/Home/HackathonExperience';
 import ChallengesSection from '../components/Home/ChallengesSection';
 import PrizeSection from '../components/Home/PrizeSection';
 import TimelineSection from '../components/Home/TimelineSection';
@@ -96,9 +95,6 @@ const Home = () => {
         trackCount={tracks.length}
         settings={settings}
       />
-
-      {/* 4. Hackathon Experience (5-Step Visual Narrative) */}
-      <HackathonExperience />
 
       {/* 5. The Challenges (Interactive Problem Statement Cards & Specification Modal) */}
       <ChallengesSection tracks={tracks} />
